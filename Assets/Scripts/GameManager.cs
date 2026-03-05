@@ -16,6 +16,7 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI highScoreText;
 
     private SpawnManager spawnManager;
+    private CooldownUI cooldownUI;
 
     // ENCAPSULATION
     private bool m_isGameActive = false;
@@ -40,7 +41,8 @@ public class GameManager : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        spawnManager = GameObject.Find("Spawn Manager").GetComponent<SpawnManager>();        
+        spawnManager = GameObject.Find("Spawn Manager").GetComponent<SpawnManager>();
+        cooldownUI = GameObject.Find("Cooldown Fill").GetComponent<CooldownUI>();
     }
 
     // Update is called once per frame
@@ -65,6 +67,8 @@ public class GameManager : MonoBehaviour
         player.name = "Player";
         mageSelectionScreen.SetActive(false);
         m_isGameActive = true;
+        cooldownUI.setMageScript(player.GetComponent<Mage>());
+        cooldownUI.GetComponent<Image>().color = Color.green;
         StartCoroutine("EnemySpawner");
     }
 
@@ -75,6 +79,8 @@ public class GameManager : MonoBehaviour
         player.name = "Player";
         mageSelectionScreen.SetActive(false); 
         m_isGameActive = true;
+        cooldownUI.setMageScript(player.GetComponent<Mage>());
+        cooldownUI.GetComponent<Image>().color = Color.red;
         StartCoroutine("EnemySpawner");
     }
 
@@ -85,6 +91,8 @@ public class GameManager : MonoBehaviour
         player.name = "Player";
         mageSelectionScreen.SetActive(false);
         m_isGameActive = true;
+        cooldownUI.setMageScript(player.GetComponent<Mage>());
+        cooldownUI.GetComponent<Image>().color = Color.blue;
         StartCoroutine("EnemySpawner");
     }
 
@@ -95,6 +103,8 @@ public class GameManager : MonoBehaviour
         player.name = "Player";
         mageSelectionScreen.SetActive(false);
         m_isGameActive = true;
+        cooldownUI.setMageScript(player.GetComponent<Mage>());
+        cooldownUI.GetComponent<Image>().color = Color.gray;
         StartCoroutine("EnemySpawner");
     }
 

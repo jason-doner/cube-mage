@@ -5,16 +5,20 @@ public abstract class Mage : MonoBehaviour
     private float moveSpeed = 7.0f;
     private float xMoveRange = 17.0f;
     private float zMoveRange = 9.0f;
+
     private Vector3 projectileOffset = new Vector3(0, 0, 5);
 
     protected float damage = 10.0f;
     protected int health = 5;
+
     protected Color baseColor;
     protected MeshRenderer meshRenderer;
     protected Material material;
-    protected SpawnManager spawnManager;
 
     public GameObject projectile;
+
+    float cooldownDuration = 2.0f;
+    float nextReadyTime;
 
     public virtual void Start()
     {
@@ -22,7 +26,7 @@ public abstract class Mage : MonoBehaviour
         Material material = meshRenderer.material;
         material.color = baseColor;
 
-        spawnManager = GameObject.Find("Spawn Manager").GetComponent<SpawnManager>();
+        nextReadyTime = Time.time;
     }
 
     void Update()
@@ -56,13 +60,14 @@ public abstract class Mage : MonoBehaviour
     protected void Attack() // ABSTRACTION
     {
         GameObject pooledProjectile = ObjectPooler.SharedInstance.GetPooledObject();
-        if (pooledProjectile != null)
-        {
+        if (pooledProjectile != null && Time.time >= nextReadyTime)
+        { 
             Rigidbody projectileRb = pooledProjectile.GetComponent<Rigidbody>();
             projectileRb.linearVelocity = Vector3.zero;
             pooledProjectile.SetActive(true);
             pooledProjectile.transform.position = transform.position + transform.TransformDirection(projectileOffset);
             projectileRb.AddForce(transform.forward * 25, ForceMode.Impulse);
+            nextReadyTime = Time.time + cooldownDuration;
         }
     }
 
@@ -73,5 +78,15 @@ public abstract class Mage : MonoBehaviour
             Destroy(gameObject);
             GameManager.Instance.GameOver();
         }
+    }
+
+    public float GetCooldownRemaining()
+    {
+        return Mathf.Max(0f, nextReadyTime - Time.time);
+    }
+
+    public float GetCooldownDuration()
+    {
+        return cooldownDuration;
     }
 }
