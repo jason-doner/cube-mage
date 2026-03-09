@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public abstract class Mage : MonoBehaviour
 {
@@ -6,7 +7,7 @@ public abstract class Mage : MonoBehaviour
     private float xMoveRange = 17.0f;
     private float zMoveRange = 9.0f;
 
-    private Vector3 projectileOffset = new Vector3(0, 0, 5);
+    private Vector3 projectileOffset = new Vector3(0, 0, 2.5f);
 
     protected float damage = 10.0f;
     protected int health = 5;
@@ -20,6 +21,8 @@ public abstract class Mage : MonoBehaviour
     float cooldownDuration = 2.0f;
     float nextReadyTime;
 
+    Image healthBar;
+
     public virtual void Start()
     {
         meshRenderer = GetComponent<MeshRenderer>();
@@ -27,6 +30,7 @@ public abstract class Mage : MonoBehaviour
         material.color = baseColor;
 
         nextReadyTime = Time.time;
+        healthBar = GameObject.Find("Health Level").GetComponent<Image>();
     }
 
     void Update()
@@ -75,8 +79,14 @@ public abstract class Mage : MonoBehaviour
     {
         if (collision.gameObject.CompareTag("Enemy"))
         {
-            Destroy(gameObject);
-            GameManager.Instance.GameOver();
+            health--;
+            healthBar.fillAmount = health / 5.0f;
+            Destroy(collision.gameObject);
+            if (health <= 0)
+            {
+                Destroy(gameObject);
+                GameManager.Instance.GameOver();
+            }
         }
     }
 
